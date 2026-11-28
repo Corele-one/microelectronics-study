@@ -20,6 +20,15 @@ jobs:
       - uses: actions/checkout@v6
       - name: Unpack reviewed static website
         run: unzip -q microelectronics-site.zip -d _site
+      - name: Apply verified Tutorial update for matching base archive
+        env:
+          BASE_SHA256: 9531ebe78aa019343407e784ee46dd26cba30db30d14d8e16d72bfd1cb479f1c
+          UPDATE_SHA256: 4ced11fd34a867dc6db2244978b50751e6a00984d3bc7a14e238ce37c1807374
+        run: |
+          if [ "$(sha256sum microelectronics-site.zip | cut -d ' ' -f 1)" = "$BASE_SHA256" ]; then
+            echo "$UPDATE_SHA256  chip-phase4-update.zip" | sha256sum --check --strict
+            unzip -oq chip-phase4-update.zip -d _site
+          fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
